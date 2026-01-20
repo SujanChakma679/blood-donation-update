@@ -2,8 +2,9 @@ import axios from "axios";
 import { getAuth } from "firebase/auth";
 
 const AxiosSecure = axios.create({
-  baseURL: "blood-donation-server-omega-neon.vercel.app",
+  baseURL: "https://blood-donation-server-omega-neon.vercel.app",
 });
+
 
 AxiosSecure.interceptors.request.use(async (config) => {
   const auth = getAuth();

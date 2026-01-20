@@ -1,14 +1,17 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { AuthContext } from "../../../context/AuthContext";
 import Swal from "sweetalert2";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import { useTheme } from "../../../context/ThemeContext";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun, Menu, X } from "lucide-react";
 
 
 const Navbar = () => {
   const { user, logOutUser } = useContext(AuthContext);
   const { isDark, toggleTheme } = useTheme();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const location = useLocation();
+  const isDashboard = location.pathname.startsWith('/dashboard');
 
   const handleLogOutUser = () => {
     logOutUser()
@@ -30,97 +33,187 @@ const Navbar = () => {
       });
   };
 
-  const links = (
-    <>
-      <li>
-        <NavLink to="/">Home</NavLink>
-      </li>
-      <li>
-        <NavLink to="/login">Login</NavLink>
-      </li>
-      {user && (
-        <>
-          <li>
-            <NavLink to="/register">Register</NavLink>
-          </li>
-          <li>
-            <NavLink to="donation-requests">Donation Requests</NavLink>
-          </li>
-           <li>
-            <NavLink to="/search-donors">Search Donors</NavLink>
-          </li>
-          <li>
-            <NavLink to="/donation">Donation</NavLink>
-          </li>
-          <li>
-            <NavLink to="/financial-donations">Financial Supporter</NavLink>
-          </li>
-          <li>
-            <NavLink to="/dashboard">Dashboard</NavLink>
-          </li>
-        </>
-      )}
-    </>
-  );
+  const navLinkClass = ({ isActive }) =>
+    `px-4 py-2 rounded-lg font-medium transition-all ${
+      isActive
+        ? "nav-link-active text-[var(--navbar-active-text)]"
+        : "text-[var(--navbar-text)] hover:bg-[var(--navbar-hover-bg)]"
+    }`;
+
+  const mobileNavLinkClass = ({ isActive }) =>
+    `block px-4 py-3 rounded-lg font-medium transition-all ${
+      isActive
+        ? "nav-link-active text-[var(--navbar-active-text)]"
+        : "text-[var(--navbar-text)] hover:bg-[var(--navbar-hover-bg)]"
+    }`;
 
   return (
-    <div className="navbar bg-base-100 shadow-sm mb-10 sticky top-0 z-50">
-      <div className="navbar-start">
-        <div className="dropdown">
-          <div tabIndex={0} role="button" className="btn btn-ghost lg:hidden">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M4 6h16M4 12h8m-8 6h16"
-              />
-            </svg>
+    <nav className={`shadow-md sticky ${isDashboard ? 'top-0' : 'top-16'} z-40 mb-10`} style={{ backgroundColor: 'var(--navbar-bg)' }}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16 gap-8">
+
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center space-x-4 flex-1 justify-center">
+            <NavLink to="/" className={navLinkClass}>
+              Home
+            </NavLink>
+            <NavLink to="/donation-requests" className={navLinkClass}>
+              Donation Requests
+            </NavLink>
+            <NavLink to="/about" className={navLinkClass}>
+              About
+            </NavLink>
+            <NavLink to="/blog" className={navLinkClass}>
+              Blog
+            </NavLink>
+            <NavLink to="/contact" className={navLinkClass}>
+              Contact
+            </NavLink>
+            
+            {user && (
+              <>
+                <NavLink to="/search-donors" className={navLinkClass}>
+                  Search Donors
+                </NavLink>
+                <NavLink to="/donation" className={navLinkClass}>
+                  Donation
+                </NavLink>
+                <NavLink to="/financial-donations" className={navLinkClass}>
+                  Financial Supporter
+                </NavLink>
+                <NavLink to="/dashboard" className={navLinkClass}>
+                  Dashboard
+                </NavLink>
+              </>
+            )}
           </div>
-          <ul
-            tabIndex="-1"
-            className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow"
-          >
-            {links}
-          </ul>
+
+          {/* Right Side Actions */}
+          <div className="flex items-center gap-3">
+            {/* Dark Mode Toggle */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-lg transition-colors"
+              style={{ color: 'var(--navbar-text)' }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--navbar-hover-bg)'}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+              aria-label="Toggle dark mode"
+            >
+              {isDark ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
+
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="lg:hidden p-2 rounded-lg transition-colors"
+              style={{ color: 'var(--navbar-text)' }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--navbar-hover-bg)'}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+              aria-label="Toggle menu"
+            >
+              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
-        <Link to={"/"} className="btn btn-ghost font-semibold text-xl bg-gradient-to-tr from-purple-700 to-emerald-600 bg-clip-text text-transparent">
-          Blood Donation
-        </Link>
-      </div>
-      <div className="navbar-center hidden lg:flex">
-        <ul className="menu menu-horizontal px-1">{links}</ul>
-      </div>
-      <div className="navbar-end gap-2">
 
-        {/* Dark Mode Toggle Button */}
-        <button
-          onClick={toggleTheme}
-          className="btn btn-ghost btn-circle"
-          aria-label="Toggle dark mode"
-        >
-          {isDark ? <Sun size={20} /> : <Moon size={20} />}
-        </button>
+        {/* Mobile Menu */}
+        {isMobileMenuOpen && (
+          <div className="lg:hidden py-4 space-y-2" style={{ borderTop: '1px solid var(--border-color)' }}>
+            <NavLink 
+              to="/" 
+              className={mobileNavLinkClass}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Home
+            </NavLink>
+            <NavLink 
+              to="/donation-requests" 
+              className={mobileNavLinkClass}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Donation Requests
+            </NavLink>
+            <NavLink 
+              to="/about" 
+              className={mobileNavLinkClass}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              About
+            </NavLink>
+            <NavLink 
+              to="/blog" 
+              className={mobileNavLinkClass}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Blog
+            </NavLink>
+            <NavLink 
+              to="/contact" 
+              className={mobileNavLinkClass}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Contact
+            </NavLink>
+            
+            {user && (
+              <>
+                <NavLink 
+                  to="/search-donors" 
+                  className={mobileNavLinkClass}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Search Donors
+                </NavLink>
+                <NavLink 
+                  to="/donation" 
+                  className={mobileNavLinkClass}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Donation
+                </NavLink>
+                <NavLink 
+                  to="/financial-donations" 
+                  className={mobileNavLinkClass}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Financial Supporter
+                </NavLink>
+                <NavLink 
+                  to="/dashboard" 
+                  className={mobileNavLinkClass}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Dashboard
+                </NavLink>
+              </>
+            )}
 
-        
-      
-        {user ? (
-          <button onClick={handleLogOutUser} className="btn-gradient">
-            Sign Out
-          </button>
-        ) : (
-          <Link to="/login" className="btn-gradient">
-            Login
-          </Link>
+            {/* Mobile Auth Button */}
+            <div className="pt-2">
+              {user ? (
+                <button 
+                  onClick={() => {
+                    handleLogOutUser();
+                    setIsMobileMenuOpen(false);
+                  }} 
+                  className="btn-gradient w-full"
+                >
+                  Sign Out
+                </button>
+              ) : (
+                <Link 
+                  to="/login" 
+                  className="btn-gradient block text-center"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Login
+                </Link>
+              )}
+            </div>
+          </div>
         )}
       </div>
-    </div>
+    </nav>
   );
 };
 

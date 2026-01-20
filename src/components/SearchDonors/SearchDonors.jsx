@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
+import CustomSelect from "../CustomSelect/CustomSelect";
 
 const SearchDonors = () => {
   const [districts, setDistricts] = useState([]);
@@ -68,43 +69,47 @@ const SearchDonors = () => {
       <form onSubmit={handleSearch} className="grid md:grid-cols-4 gap-4 mb-8">
 
         {/* Blood Group */}
-        <select
-          className="select select-bordered"
+        <CustomSelect
+          options={[
+            { value: '', label: 'Blood Group' },
+            { value: 'A+', label: 'A+' },
+            { value: 'A-', label: 'A-' },
+            { value: 'B+', label: 'B+' },
+            { value: 'B-', label: 'B-' },
+            { value: 'AB+', label: 'AB+' },
+            { value: 'AB-', label: 'AB-' },
+            { value: 'O+', label: 'O+' },
+            { value: 'O-', label: 'O-' }
+          ]}
           value={bloodGroup}
-          onChange={(e) => setBloodGroup(e.target.value)}
+          onChange={setBloodGroup}
+          placeholder="Blood Group"
           required
-        >
-          <option value="">Blood Group</option>
-          {["A+","A-","B+","B-","AB+","AB-","O+","O-"].map(bg => (
-            <option key={bg} value={bg}>{bg}</option>
-          ))}
-        </select>
+        />
 
         {/* District */}
-        <select
-          className="select select-bordered"
+        <CustomSelect
+          options={[
+            { value: '', label: 'District' },
+            ...districts.map(d => ({ value: d.name, label: d.name }))
+          ]}
           value={district}
-          onChange={(e) => setDistrict(e.target.value)}
+          onChange={setDistrict}
+          placeholder="District"
           required
-        >
-          <option value="">District</option>
-          {districts.map(d => (
-            <option key={d.id} value={d.name}>{d.name}</option>
-          ))}
-        </select>
+        />
 
         {/* Upazila */}
-        <select
-          className="select select-bordered"
+        <CustomSelect
+          options={[
+            { value: '', label: 'Upazila' },
+            ...filteredUpazilas.map(u => ({ value: u.name, label: u.name }))
+          ]}
           value={upazila}
-          onChange={(e) => setUpazila(e.target.value)}
+          onChange={setUpazila}
+          placeholder="Upazila"
           required
-        >
-          <option value="">Upazila</option>
-          {filteredUpazilas.map(u => (
-            <option key={u.id} value={u.name}>{u.name}</option>
-          ))}
-        </select>
+        />
 
         <button className="btn-gradient">Search</button>
       </form>
@@ -122,24 +127,29 @@ const SearchDonors = () => {
 
           {!loading && donors.length > 0 && (
             <div className="overflow-x-auto">
-              <table className="table table-zebra w-full">
+              <table className="w-full border-collapse">
                 <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Blood</th>
-                    <th>District</th>
-                    <th>Upazila</th>
+                  <tr className="bg-pink-gradient text-white">
+                    <th className="px-4 py-3 text-left font-semibold">Name</th>
+                    <th className="px-4 py-3 text-left font-semibold">Email</th>
+                    <th className="px-4 py-3 text-left font-semibold">Blood</th>
+                    <th className="px-4 py-3 text-left font-semibold">District</th>
+                    <th className="px-4 py-3 text-left font-semibold">Upazila</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {donors.map(donor => (
-                    <tr key={donor._id}>
-                      <td>{donor.name}</td>
-                      <td>{donor.email}</td>
-                      <td>{donor.blood}</td>
-                      <td>{donor.district}</td>
-                      <td>{donor.upazila}</td>
+                  {donors.map((donor, index) => (
+                    <tr 
+                      key={donor._id}
+                      className={`border-b border-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${
+                        index % 2 === 0 ? 'bg-white dark:bg-gray-800' : 'bg-gray-50 dark:bg-gray-700'
+                      }`}
+                    >
+                      <td className="px-4 py-3">{donor.name}</td>
+                      <td className="px-4 py-3">{donor.email}</td>
+                      <td className="px-4 py-3 font-semibold text-red-600 dark:text-red-400">{donor.blood}</td>
+                      <td className="px-4 py-3">{donor.district}</td>
+                      <td className="px-4 py-3">{donor.upazila}</td>
                     </tr>
                   ))}
                 </tbody>

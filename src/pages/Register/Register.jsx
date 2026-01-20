@@ -149,94 +149,234 @@ const Register = () => {
   };
 
   return (
-    <div className="hero bg-base-200 min-h-screen">
-      <div className="hero-content flex-col lg:flex-row-reverse">
-        <div className="card bg-base-100 w-full max-w-sm shrink-0 shadow-2xl">
-          <div className="card-body">
-            <h1 className="text-2xl font-bold">Register now!</h1>
+    <div className="min-h-screen flex items-center justify-center py-12 px-4" style={{ backgroundColor: 'var(--bg-primary)' }}>
+      <div className="w-full max-w-2xl">
+        
+        {/* Header Section */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-r from-purple-950 to-pink-900 mb-4">
+            <span className="text-4xl">🩸</span>
+          </div>
+          <h1 className="text-4xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
+            Join Our Community
+          </h1>
+          <p className="text-lg" style={{ color: 'var(--text-secondary)' }}>
+            Register to become a life-saving blood donor
+          </p>
+        </div>
 
-            <form onSubmit={handleRegister}>
-              <fieldset className="fieldset">
-                <label className="label">Name</label>
-                <input name="name" type="text" className="input" required />
+        {/* Main Card */}
+        <div className="card-consistent shadow-2xl">
+          <div className="card-consistent-body p-8">
 
-                <label className="label">Upload Your Photo</label>
-                <input name="photo" type="file" className="input" />
+            <form onSubmit={handleRegister} className="space-y-6">
+              
+              {/* Personal Information Section */}
+              <div>
+                <h2 className="text-lg font-bold mb-4 uppercase tracking-wide flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+                  <span>👤</span> Personal Information
+                </h2>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+                      Full Name *
+                    </label>
+                    <input 
+                      name="name" 
+                      type="text" 
+                      className="form-input w-full" 
+                      placeholder="John Doe"
+                      required 
+                    />
+                  </div>
 
-                <label className="label">Email</label>
-                <input name="email" type="email" className="input" required />
+                  <div>
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+                      Email Address *
+                    </label>
+                    <input 
+                      name="email" 
+                      type="email" 
+                      className="form-input w-full" 
+                      placeholder="john@example.com"
+                      required 
+                    />
+                  </div>
+                </div>
 
-                <select name="blood" className="select select-neutral" required>
-                  <option disabled selected>
-                    Choose Your Blood Group
-                  </option>
-                  {["A+","A-","B+","B-","AB+","AB-","O+","O-"].map(b => (
-                    <option key={b} value={b}>{b}</option>
-                  ))}
-                </select>
+                <div className="mt-4">
+                  <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+                    Profile Photo
+                  </label>
+                  <input 
+                    name="photo" 
+                    type="file" 
+                    className="form-input w-full" 
+                    accept="image/*"
+                  />
+                  <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
+                    Upload a clear photo of yourself (optional)
+                  </p>
+                </div>
+              </div>
 
-                {/* DISTRICT */}
-                <select
-                  value={district}
-                  onChange={(e) => setDistrict(e.target.value)}
-                  className="select select-neutral"
-                  required
-                >
-                  <option value="" disabled>
-                    Select Your District
-                  </option>
-                  {districts.map((d) => (
-                    <option key={d.id} value={d.name}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
+              {/* Divider */}
+              <div className="border-t" style={{ borderColor: 'var(--border-color)' }}></div>
 
-                {/* UPAZILA */}
-                <select
-                  value={upazila}
-                  onChange={(e) => setUpazila(e.target.value)}
-                  className="select select-neutral"
-                  disabled={!district}
-                  required
-                >
-                  <option value="" disabled>
-                    Select Your Upazila
-                  </option>
-                  {filteredUpazilas.map((u) => (
-                    <option key={u.id} value={u.name}>
-                      {u.name}
-                    </option>
-                  ))}
-                </select>
+              {/* Medical & Location Information */}
+              <div>
+                <h2 className="text-lg font-bold mb-4 uppercase tracking-wide flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+                  <span>📍</span> Medical & Location Details
+                </h2>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+                      Blood Group *
+                    </label>
+                    <select name="blood" className="form-input w-full" required>
+                      <option value="" disabled selected>
+                        Select Blood Group
+                      </option>
+                      {["A+","A-","B+","B-","AB+","AB-","O+","O-"].map(b => (
+                        <option key={b} value={b}>{b}</option>
+                      ))}
+                    </select>
+                  </div>
 
-                <label className="label">Password</label>
-                <input name="password" type="password" className="input" required />
+                  <div>
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+                      District *
+                    </label>
+                    <select
+                      value={district}
+                      onChange={(e) => setDistrict(e.target.value)}
+                      className="form-input w-full"
+                      required
+                    >
+                      <option value="" disabled>
+                        Select District
+                      </option>
+                      {districts.map((d) => (
+                        <option key={d.id} value={d.name}>
+                          {d.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-                <label className="label">Confirm Password</label>
-                <input
-                  name="confirmPassword"
-                  type="password"
-                  className="input"
-                  required
-                />
+                  <div>
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+                      Upazila *
+                    </label>
+                    <select
+                      value={upazila}
+                      onChange={(e) => setUpazila(e.target.value)}
+                      className="form-input w-full"
+                      disabled={!district}
+                      required
+                    >
+                      <option value="" disabled>
+                        {district ? 'Select Upazila' : 'Select District First'}
+                      </option>
+                      {filteredUpazilas.map((u) => (
+                        <option key={u.id} value={u.name}>
+                          {u.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
 
-                <button type="submit" className="btn btn-neutral mt-4">
-                  Register
-                </button>
-              </fieldset>
+              {/* Divider */}
+              <div className="border-t" style={{ borderColor: 'var(--border-color)' }}></div>
 
-              {error && <p className="text-red-600 mt-2">{error}</p>}
+              {/* Security Section */}
+              <div>
+                <h2 className="text-lg font-bold mb-4 uppercase tracking-wide flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+                  <span>🔒</span> Security
+                </h2>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+                      Password *
+                    </label>
+                    <input 
+                      name="password" 
+                      type="password" 
+                      className="form-input w-full" 
+                      placeholder="Enter password"
+                      required 
+                    />
+                    <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
+                      Min 6 chars, 1 uppercase, 1 lowercase, 1 special char
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+                      Confirm Password *
+                    </label>
+                    <input
+                      name="confirmPassword"
+                      type="password"
+                      className="form-input w-full"
+                      placeholder="Confirm password"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Error Message */}
+              {error && (
+                <div className="py-3 px-4 rounded-lg text-sm bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-700">
+                  {error}
+                </div>
+              )}
+
+              {/* Info Box */}
+              <div className="p-6 rounded-lg" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+                <div className="flex items-start gap-4">
+                  <div className="text-3xl">💝</div>
+                  <div>
+                    <h3 className="font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+                      Why Register?
+                    </h3>
+                    <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                      By registering, you'll be able to respond to blood donation requests, 
+                      track your donation history, and help save lives in your community.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Submit Button */}
+              <button type="submit" className="btn-gradient w-full text-lg py-5 font-bold uppercase tracking-wide">
+                Create Account
+              </button>
             </form>
 
-            <p className="mt-2">
+            {/* Login Link */}
+            <p className="mt-6 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
               Already have an account?{" "}
-              <Link to="/login" className="text-green-700 underline">
-                Login
+              <Link to="/login" className="text-purple-700 dark:text-purple-400 hover:text-purple-500 underline font-semibold">
+                Login here
               </Link>
             </p>
           </div>
         </div>
+
+        {/* Trust Badge */}
+        <div className="mt-8 text-center">
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+            🔒 Your information is secure and will never be shared
+          </p>
+        </div>
+
       </div>
     </div>
   );

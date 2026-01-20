@@ -20,6 +20,15 @@ import Payment from "../components/Payment/Payment";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
 import NotFound from "../pages/NotFound/NotFound";
 import PrivateRoute from "./PrivateRoutes";
+import Profile from "../pages/Dashboard/Profile";
+import About from "../pages/About/About";
+import Contact from "../pages/Contact/Contact";
+import Blog from "../pages/Blog/Blog";
+import BlogDetails from "../pages/Blog/BlogDetails";
+import Reviews from "../pages/Reviews/Reviews";
+import Help from "../pages/Help/Help";
+import Privacy from "../pages/Privacy/Privacy";
+import Terms from "../pages/Terms/Terms";
 
 export const router = createBrowserRouter([
   {
@@ -67,6 +76,38 @@ export const router = createBrowserRouter([
           </PrivateRoute>
         ),
       },
+      {
+        path: "about",
+        element: <About />,
+      },
+      {
+        path: "contact",
+        element: <Contact />,
+      },
+      {
+        path: "blog",
+        element: <Blog />,
+      },
+      {
+        path: "blog/:id",
+        element: <BlogDetails />,
+      },
+      {
+        path: "reviews",
+        element: <Reviews />,
+      },
+      {
+        path: "help",
+        element: <Help />,
+      },
+      {
+        path: "privacy",
+        element: <Privacy />,
+      },
+      {
+        path: "terms",
+        element: <Terms />,
+      },
     ],
   },
   {
@@ -100,6 +141,10 @@ export const router = createBrowserRouter([
           {
             path: "request/:id",
             element: <DonationRequestDetails />,
+          },
+          {
+            path: "profile",
+            element: <Profile />,
           },
         ],
       },

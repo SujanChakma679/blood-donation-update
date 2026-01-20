@@ -1,15 +1,20 @@
 import React from 'react';
-import { Outlet } from 'react-router';
-import Footer from '../pages/Shared/Footer/Footer';
+import { Outlet, useLocation } from 'react-router';
+import Header from '../pages/Shared/Header/Header';
 import Navbar from '../pages/Shared/Navbar/Navbar';
+import Footer from '../pages/Shared/Footer/Footer';
 
 
 const RootLayout = () => {
+    const location = useLocation();
+    const isDashboard = location.pathname.startsWith('/dashboard');
+
     return (
         <div>
-            <Navbar></Navbar>
-            <Outlet></Outlet>
-            <Footer></Footer>
+            {!isDashboard && <Header />}
+            <Navbar />
+            <Outlet />
+            <Footer />
         </div>
     );
 };

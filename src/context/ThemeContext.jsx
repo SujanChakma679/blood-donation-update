@@ -16,7 +16,8 @@ export const useTheme = () => {
 export const ThemeProvider = ({ children }) => {
   const [isDark, setIsDark] = useState(() => {
     const saved = localStorage.getItem('theme');
-    return saved === 'dark';
+    // Default to dark mode if no saved preference
+    return saved ? saved === 'dark' : true;
   });
 
   

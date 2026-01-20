@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { Shield, UserCheck, Ban, CheckCircle, XCircle } from "lucide-react";
 
 const AllUsers = () => {
   const [users, setUsers] = useState([]);
@@ -9,7 +10,7 @@ const AllUsers = () => {
   // Fetch users
   const fetchUsers = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/users");
+      const res = await axios.get("https://blood-donation-server-omega-neon.vercel.app/users");
       setUsers(res.data);
     } catch (err) {
       console.error("User fetch error:", err);
@@ -38,7 +39,7 @@ const AllUsers = () => {
 
     try {
       const res = await axios.patch(
-        `http://localhost:5000/users/status/${id}`
+        `https://blood-donation-server-omega-neon.vercel.app/users/status/${id}`
       );
 
       setUsers((prev) =>
@@ -67,7 +68,7 @@ const AllUsers = () => {
     if (!result.isConfirmed) return;
 
     try {
-      await axios.patch(`http://localhost:5000/users/role/${id}`, { role });
+      await axios.patch(`https://blood-donation-server-omega-neon.vercel.app/users/role/${id}`, { role });
 
       setUsers((prev) =>
         prev.map((u) => (u._id === id ? { ...u, role } : u))
@@ -80,98 +81,183 @@ const AllUsers = () => {
     }
   };
 
-  if (loading) return <p className="p-6">Loading users...</p>;
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-900 mx-auto mb-4"></div>
+          <p style={{ color: 'var(--text-secondary)' }}>Loading users...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6">All Users</h1>
+    <div className="space-y-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+          All Users
+        </h1>
+        <p style={{ color: 'var(--text-secondary)' }}>
+          Manage user roles and account status
+        </p>
+      </div>
 
-      <div className="overflow-x-auto">
-        <table className="table table-zebra">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Avatar</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
+      {/* Summary */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="card-consistent">
+          <div className="card-consistent-body text-center">
+            <p className="text-3xl font-bold text-purple-600">{users.length}</p>
+            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Total Users</p>
+          </div>
+        </div>
+        <div className="card-consistent">
+          <div className="card-consistent-body text-center">
+            <p className="text-3xl font-bold text-green-600">
+              {users.filter(u => u.status === "active").length}
+            </p>
+            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Active Users</p>
+          </div>
+        </div>
+        <div className="card-consistent">
+          <div className="card-consistent-body text-center">
+            <p className="text-3xl font-bold text-blue-600">
+              {users.filter(u => u.role === "admin" || u.role === "volunteer").length}
+            </p>
+            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Staff Members</p>
+          </div>
+        </div>
+      </div>
 
-          <tbody>
-            {users.map((user, index) => (
-              <tr key={user._id}>
-                <td>{index + 1}</td>
+      {/* Users Table */}
+      <div className="card-consistent">
+        <div className="card-consistent-body">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="bg-purple-900 text-white">
+                  <th className="px-4 py-3 text-left rounded-tl-xl">#</th>
+                  <th className="px-4 py-3 text-left">Avatar</th>
+                  <th className="px-4 py-3 text-left">Name</th>
+                  <th className="px-4 py-3 text-left">Email</th>
+                  <th className="px-4 py-3 text-left">Role</th>
+                  <th className="px-4 py-3 text-left">Status</th>
+                  <th className="px-4 py-3 text-left rounded-tr-xl">Actions</th>
+                </tr>
+              </thead>
 
-                <td>
-                  <img
-                    src={user.photoURL}
-                    alt="avatar"
-                    className="w-10 h-10 rounded-full"
-                  />
-                </td>
-
-                <td>{user.name}</td>
-                <td>{user.email}</td>
-                <td className="capitalize">{user.role}</td>
-
-                <td>
-                  <span
-                    className={`badge ${
-                      user.status === "active"
-                        ? "badge-success"
-                        : "badge-error"
-                    }`}
+              <tbody>
+                {users.map((user, index) => (
+                  <tr 
+                    key={user._id}
+                    className="border-b hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors"
+                    style={{ borderColor: 'var(--border-color)' }}
                   >
-                    {user.status}
-                  </span>
-                </td>
+                    <td className="px-4 py-3" style={{ color: 'var(--text-primary)' }}>
+                      {index + 1}
+                    </td>
 
-                <td className="flex flex-wrap gap-2">
-                  {/* Block / Unblock */}
-                  <button
-                    onClick={() =>
-                      handleToggleStatus(user._id, user.status)
-                    }
-                    className={`btn btn-xs ${
-                      user.status === "active"
-                        ? "btn-error"
-                        : "btn-success"
-                    }`}
-                  >
-                    {user.status === "active" ? "Block" : "Unblock"}
-                  </button>
+                    <td className="px-4 py-3">
+                      <img
+                        src={user.photoURL}
+                        alt="avatar"
+                        className="w-10 h-10 rounded-full object-cover border-2"
+                        style={{ borderColor: 'var(--border-color)' }}
+                      />
+                    </td>
 
-                  {/* Make Volunteer */}
-                  {user.role !== "volunteer" && (
-                    <button
-                      onClick={() =>
-                        handleChangeRole(user._id, "volunteer")
-                      }
-                      className="btn btn-xs btn-info"
-                    >
-                      Make Volunteer
-                    </button>
-                  )}
+                    <td className="px-4 py-3" style={{ color: 'var(--text-primary)' }}>
+                      {user.name}
+                    </td>
+                    
+                    <td className="px-4 py-3" style={{ color: 'var(--text-secondary)' }}>
+                      {user.email}
+                    </td>
+                    
+                    <td className="px-4 py-3">
+                      <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium capitalize ${
+                        user.role === "admin"
+                          ? "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+                          : user.role === "volunteer"
+                          ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                          : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+                      }`}>
+                        {user.role}
+                      </span>
+                    </td>
 
-                  {/* Make Admin */}
-                  {user.role !== "admin" && (
-                    <button
-                      onClick={() =>
-                        handleChangeRole(user._id, "admin")
-                      }
-                      className="btn btn-xs btn-warning"
-                    >
-                      Make Admin
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
+                          user.status === "active"
+                            ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                            : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                        }`}
+                      >
+                        {user.status}
+                      </span>
+                    </td>
+
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-2">
+                        {/* Block / Unblock */}
+                        <button
+                          onClick={() =>
+                            handleToggleStatus(user._id, user.status)
+                          }
+                          className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg transition text-sm font-medium ${
+                            user.status === "active"
+                              ? "bg-red-600 text-white hover:bg-red-700"
+                              : "bg-green-600 text-white hover:bg-green-700"
+                          }`}
+                        >
+                          {user.status === "active" ? (
+                            <>
+                              <Ban size={14} />
+                              Block
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle size={14} />
+                              Unblock
+                            </>
+                          )}
+                        </button>
+
+                        {/* Make Volunteer */}
+                        {user.role !== "volunteer" && (
+                          <button
+                            onClick={() =>
+                              handleChangeRole(user._id, "volunteer")
+                            }
+                            className="inline-flex items-center gap-1 px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm font-medium"
+                          >
+                            <UserCheck size={14} />
+                            Make Volunteer
+                          </button>
+                        )}
+
+                        {/* Make Admin */}
+                        {user.role !== "admin" && (
+                          <button
+                            onClick={() =>
+                              handleChangeRole(user._id, "admin")
+                            }
+                            className="inline-flex items-center gap-1 px-3 py-1 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition text-sm font-medium"
+                          >
+                            <Shield size={14} />
+                            Make Admin
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -55,134 +55,227 @@ const DonationRequestDetails = () => {
     }
   };
 
-  if (loading) return <p className="text-center mt-10">Loading...</p>;
-  if (!request) return <p className="text-center mt-10">Request not found</p>;
+  if (loading) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="spinner"></div>
+    </div>
+  );
+  
+  if (!request) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="text-center">
+        <p className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Request not found</p>
+        <NavLink to="/donation-requests" className="btn-gradient px-6 py-3">
+          Back to Requests
+        </NavLink>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-6">
-        Blood Donation Request Details
-      </h1>
+    <div className="section-container">
+      <div className="max-w-4xl mx-auto">
+        
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+            Blood Donation Request Details
+          </h1>
+          <p style={{ color: 'var(--text-secondary)' }}>
+            Review the details and confirm your donation
+          </p>
+        </div>
 
-      {/* TABLE */}
-      <div className="overflow-x-auto">
-        <table className="table table-zebra w-full">
-          <tbody>
-            <tr>
-              <th>Recipient Name</th>
-              <td>{request.recipientName}</td>
-            </tr>
-            <tr>
-              <th>Blood Group</th>
-              <td>{request.bloodGroup}</td>
-            </tr>
-            <tr>
-              <th>District</th>
-              <td>{request.district}</td>
-            </tr>
-            <tr>
-              <th>Upazila</th>
-              <td>{request.upazila}</td>
-            </tr>
-            <tr>
-              <th>Hospital</th>
-              <td>{request.hospitalName}</td>
-            </tr>
-            <tr>
-              <th>Donation Date</th>
-              <td>{request.donationDate}</td>
-            </tr>
-            <tr>
-              <th>Donation Time</th>
-              <td>{request.donationTime}</td>
-            </tr>
-            <tr>
-              <th>Status</th>
-              <td>
-                <span className="badge badge-info">
-                  {request.donationStatus}
+        {/* Main Card */}
+        <div className="card-consistent shadow-xl">
+          <div className="card-consistent-body p-8">
+            
+            {/* Blood Group Badge */}
+            <div className="flex items-center justify-between mb-8 pb-6 border-b" style={{ borderColor: 'var(--border-color)' }}>
+              <div>
+                <p className="text-sm mb-2" style={{ color: 'var(--text-secondary)' }}>Blood Type Needed</p>
+                <span className="inline-flex items-center justify-center px-6 py-3 rounded-3xl font-bold text-white text-2xl bg-purple-900 shadow-lg">
+                  {request.bloodGroup}
                 </span>
-              </td>
-            </tr>
+              </div>
+              <div>
+                <span className={`inline-block px-4 py-2 rounded-full font-semibold text-sm ${
+                  request.donationStatus === 'pending' 
+                    ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
+                    : request.donationStatus === 'inprogress'
+                    ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+                    : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                }`}>
+                  {request.donationStatus.toUpperCase()}
+                </span>
+              </div>
+            </div>
 
+            {/* Details Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+              
+              {/* Recipient Information */}
+              <div>
+                <h3 className="text-lg font-bold mb-4 uppercase tracking-wide" style={{ color: 'var(--text-primary)' }}>
+                  Recipient Information
+                </h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-semibold mb-1" style={{ color: 'var(--text-secondary)' }}>
+                      Name
+                    </label>
+                    <p className="text-lg font-medium" style={{ color: 'var(--text-primary)' }}>
+                      {request.recipientName}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold mb-1" style={{ color: 'var(--text-secondary)' }}>
+                      Hospital
+                    </label>
+                    <p className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                      {request.hospitalName}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Location & Schedule */}
+              <div>
+                <h3 className="text-lg font-bold mb-4 uppercase tracking-wide" style={{ color: 'var(--text-primary)' }}>
+                  Location & Schedule
+                </h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-semibold mb-1" style={{ color: 'var(--text-secondary)' }}>
+                      Location
+                    </label>
+                    <p className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                      {request.upazila}, {request.district}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold mb-1" style={{ color: 'var(--text-secondary)' }}>
+                      Date & Time
+                    </label>
+                    <p className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                      {request.donationDate} at {request.donationTime}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Donor Information (if in progress) */}
             {request.donationStatus === "inprogress" && (
-              <>
-                <tr>
-                  <th>Donor Name</th>
-                  <td>{request.donorName}</td>
-                </tr>
-                <tr>
-                  <th>Donor Email</th>
-                  <td>{request.donorEmail}</td>
-                </tr>
-              </>
+              <div className="p-6 rounded-lg mb-8" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+                <h3 className="text-lg font-bold mb-4 uppercase tracking-wide" style={{ color: 'var(--text-primary)' }}>
+                  Donor Information
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold mb-1" style={{ color: 'var(--text-secondary)' }}>
+                      Donor Name
+                    </label>
+                    <p className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                      {request.donorName}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold mb-1" style={{ color: 'var(--text-secondary)' }}>
+                      Donor Email
+                    </label>
+                    <p className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                      {request.donorEmail}
+                    </p>
+                  </div>
+                </div>
+              </div>
             )}
-          </tbody>
-        </table>
-      </div>
 
-      {/* ACTIONS */}
-      <div className="mt-6 flex gap-3">
-        {request.donationStatus === "pending" && (
-          <button
-            className="btn-gradient"
-            onClick={() => setOpenModal(true)}
-          >
-            Donate
-          </button>
-        )}
+            {/* Action Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t" style={{ borderColor: 'var(--border-color)' }}>
+              {request.donationStatus === "pending" && (
+                <button
+                  className="btn-gradient px-8 py-3 text-lg font-semibold"
+                  onClick={() => setOpenModal(true)}
+                >
+                  Confirm Donation
+                </button>
+              )}
 
-        <NavLink to="/donation-requests" className="btn btn-ghost">
-          Back
-        </NavLink>
+              <NavLink 
+                to="/donation-requests" 
+                className="px-8 py-3 rounded-lg border-2 font-semibold text-center transition-all hover:border-purple-600"
+                style={{ 
+                  borderColor: 'var(--border-color)',
+                  color: 'var(--text-primary)',
+                  backgroundColor: 'var(--bg-card)'
+                }}
+              >
+                Back to Requests
+              </NavLink>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* MODAL */}
       {openModal && (
-        <dialog className="modal modal-open">
-          <div className="modal-box">
-            <h3 className="font-bold text-lg mb-4">
-              Confirm Donation
-            </h3>
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="card-consistent max-w-md w-full shadow-2xl">
+            <div className="card-consistent-body p-8">
+              <h3 className="text-2xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
+                Confirm Donation
+              </h3>
 
-            <div className="space-y-3">
-              <div>
-                <label className="label">Donor Name</label>
-                <input
-                  type="text"
-                  readOnly
-                  value={user?.displayName || ""}
-                  className="input input-bordered w-full"
-                />
+              <div className="space-y-4 mb-6">
+                <div>
+                  <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+                    Your Name
+                  </label>
+                  <input
+                    type="text"
+                    readOnly
+                    value={user?.displayName || ""}
+                    className="form-input w-full"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
+                    Your Email
+                  </label>
+                  <input
+                    type="email"
+                    readOnly
+                    value={user?.email || ""}
+                    className="form-input w-full"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="label">Donor Email</label>
-                <input
-                  type="email"
-                  readOnly
-                  value={user?.email || ""}
-                  className="input input-bordered w-full"
-                />
+              <div className="flex gap-3">
+                <button
+                  onClick={handleConfirmDonate}
+                  className="btn-gradient flex-1 py-3 font-semibold"
+                >
+                  Confirm
+                </button>
+                <button
+                  onClick={() => setOpenModal(false)}
+                  className="flex-1 py-3 rounded-lg border-2 font-semibold transition-all hover:border-purple-600"
+                  style={{ 
+                    borderColor: 'var(--border-color)',
+                    color: 'var(--text-primary)',
+                    backgroundColor: 'var(--bg-card)'
+                  }}
+                >
+                  Cancel
+                </button>
               </div>
-            </div>
-
-            <div className="modal-action">
-              <button
-                onClick={handleConfirmDonate}
-                className="btn btn-success"
-              >
-                Confirm
-              </button>
-              <button
-                onClick={() => setOpenModal(false)}
-                className="btn"
-              >
-                Cancel
-              </button>
             </div>
           </div>
-        </dialog>
+        </div>
       )}
     </div>
   );
